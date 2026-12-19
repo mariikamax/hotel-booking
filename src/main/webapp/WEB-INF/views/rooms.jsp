@@ -12,6 +12,13 @@
 
 <h1>Управление номерами отеля</h1>
 
+<a href="${pageContext.request.contextPath}/search">
+    Поиск свободных номеров
+</a>
+<a href="${pageContext.request.contextPath}/bookings">
+    Бронирования
+</a>
+
 <c:if test="${not empty error}">
     <p style="color: red;">
         <c:out value="${error}"/>
