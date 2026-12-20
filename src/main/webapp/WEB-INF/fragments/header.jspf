@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 
 <header class="header">
 
@@ -5,9 +6,7 @@
 
         <a class="logo"
            href="${pageContext.request.contextPath}/">
-
             Hotel Booking
-
         </a>
 
         <nav class="navigation">
