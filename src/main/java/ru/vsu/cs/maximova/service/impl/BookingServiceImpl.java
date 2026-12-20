@@ -186,4 +186,54 @@ public class BookingServiceImpl implements BookingService {
         booking.setStatus(BookingStatus.COMPLETED);
         bookingRepository.save(booking);
     }
+
+
+    @Override
+    public List<Room> findAvailableRooms(
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int guestsCount
+    ) {
+        if (checkIn == null || checkOut == null) {
+            throw new ValidationException(
+                    "Даты заезда и выезда обязательны"
+            );
+        }
+
+        if (!checkOut.isAfter(checkIn)) {
+            throw new ValidationException(
+                    "Дата выезда должна быть позже даты заезда"
+            );
+        }
+
+        if (checkIn.isBefore(LocalDate.now())) {
+            throw new ValidationException(
+                    "Дата заезда не может быть в прошлом"
+            );
+        }
+
+        if (guestsCount <= 0) {
+            throw new ValidationException(
+                    "Количество гостей должно быть положительным"
+            );
+        }
+
+        List<Booking> bookings = bookingRepository.findAll();
+
+        return roomRepository.findAll().stream()
+                .filter(room -> room.getCapacity() >= guestsCount)
+                .filter(room -> bookings.stream()
+                        .filter(booking ->
+                                booking.getRoom().getId()
+                                        .equals(room.getId()))
+                        .filter(booking ->
+                                booking.getStatus() == BookingStatus.ACTIVE)
+                        .noneMatch(booking ->
+                                checkIn.isBefore(booking.getCheckOut())
+                                        && checkOut.isAfter(booking.getCheckIn())
+                        )
+                )
+                .collect(Collectors.toList());
+    }
+
 }
