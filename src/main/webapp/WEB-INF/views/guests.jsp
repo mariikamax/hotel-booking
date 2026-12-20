@@ -6,107 +6,182 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Управление гостями</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Управление гостями | Hotel Booking</title>
+
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/css/style.css">
 </head>
+
 <body>
 
-<h1>Управление гостями</h1>
+<%@ include file="../fragments/header.jspf" %>
 
-<nav>
-    <a href="${pageContext.request.contextPath}/rooms">
-        Все номера
-    </a>
-    |
-    <a href="${pageContext.request.contextPath}/search">
-        Поиск свободных номеров
-    </a>
-    |
-    <a href="${pageContext.request.contextPath}/bookings">
-        Бронирования
-    </a>
-</nav>
+<main class="container">
 
-<c:if test="${not empty error}">
-    <p style="color: red;">
-        <c:out value="${error}"/>
-    </p>
-</c:if>
+    <h1>Управление гостями</h1>
 
-<h2>Регистрация гостя</h2>
+    <c:if test="${not empty error}">
+        <div class="alert alert-error">
+            <c:out value="${error}"/>
+        </div>
+    </c:if>
 
-<form method="post"
-      action="${pageContext.request.contextPath}/guests">
+    <section class="card">
 
-    <input type="hidden" name="action" value="add">
+        <h2>Регистрация гостя</h2>
 
-    <label>Имя:</label>
-    <input type="text" name="name" required>
+        <form method="post"
+              action="${pageContext.request.contextPath}/guests"
+              class="form-grid">
 
-    <label>Электронная почта:</label>
-    <input type="email" name="email" required>
+            <input type="hidden" name="action" value="add">
 
-    <label>Телефон:</label>
-    <input type="tel" name="phone" required>
+            <div class="form-group">
 
-    <button type="submit">Добавить гостя</button>
+                <label for="name">Имя гостя</label>
 
-</form>
+                <input type="text"
+                       id="name"
+                       name="name"
+                       placeholder="Введите имя"
+                       required>
 
-<h2>Список гостей</h2>
+            </div>
 
-<c:choose>
-    <c:when test="${empty guests}">
-        <p>Гости пока не зарегистрированы.</p>
-    </c:when>
+            <div class="form-group">
 
-    <c:otherwise>
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>Имя</th>
-                    <th>Электронная почта</th>
-                    <th>Телефон</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
+                <label for="email">Электронная почта</label>
 
-            <tbody>
-                <c:forEach var="guest" items="${guests}">
-                    <tr>
-                        <td>
-                            <c:out value="${guest.name}"/>
-                        </td>
-                        <td>
-                            <c:out value="${guest.email}"/>
-                        </td>
-                        <td>
-                            <c:out value="${guest.phone}"/>
-                        </td>
-                        <td>
-                            <form method="post"
-                                  action="${pageContext.request.contextPath}/guests">
+                <input type="email"
+                       id="email"
+                       name="email"
+                       placeholder="example@mail.ru"
+                       required>
 
-                                <input type="hidden"
-                                       name="action"
-                                       value="delete">
+            </div>
 
-                                <input type="hidden"
-                                       name="id"
-                                       value="${guest.id}">
+            <div class="form-group">
 
-                                <button type="submit"
-                                        onclick="return confirm('Удалить гостя?')">
-                                    Удалить
-                                </button>
+                <label for="phone">Телефон</label>
 
-                            </form>
-                        </td>
-                    </tr>
-                </c:forEach>
-            </tbody>
-        </table>
-    </c:otherwise>
-</c:choose>
+                <input type="tel"
+                       id="phone"
+                       name="phone"
+                       placeholder="+7 (900) 000-00-00"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <button type="submit">
+                    Добавить гостя
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Список гостей</h2>
+
+        <c:choose>
+
+            <c:when test="${empty guests}">
+
+                <p class="empty-message">
+                    Гости пока не зарегистрированы.
+                </p>
+
+            </c:when>
+
+            <c:otherwise>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Имя</th>
+                                <th>Электронная почта</th>
+                                <th>Телефон</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <c:forEach var="guest" items="${guests}">
+
+                                <tr>
+
+                                    <td>
+                                        <c:out value="${guest.name}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${guest.email}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${guest.phone}"/>
+                                    </td>
+
+                                    <td>
+
+                                        <div class="actions">
+
+                                            <form method="post"
+                                                  action="${pageContext.request.contextPath}/guests">
+
+                                                <input type="hidden"
+                                                       name="action"
+                                                       value="delete">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="${guest.id}">
+
+                                                <button type="submit"
+                                                        class="btn-danger"
+                                                        onclick="return confirm('Удалить гостя?')">
+
+                                                    Удалить
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            </c:forEach>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </section>
+
+</main>
+
+<%@ include file="../fragments/footer.jspf" %>
 
 </body>
 </html>

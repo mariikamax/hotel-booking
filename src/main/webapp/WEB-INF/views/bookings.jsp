@@ -6,218 +6,348 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Бронирование номеров</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Бронирования | Hotel Booking</title>
+
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/css/style.css">
 </head>
+
 <body>
 
-<h1>Бронирование номеров</h1>
+<%@ include file="../fragments/header.jspf" %>
 
-<nav>
-    <a href="${pageContext.request.contextPath}/rooms">
-        Все номера
-    </a>
-    |
-    <a href="${pageContext.request.contextPath}/search">
-        Поиск свободных номеров
-    </a>
-    |
-    <a href="${pageContext.request.contextPath}/guests">
-        Гости
-    </a>
-</nav>
+<main class="container">
 
-<c:if test="${not empty error}">
-    <p style="color: red;">
-        <c:out value="${error}"/>
-    </p>
-</c:if>
+    <h1>Управление бронированиями</h1>
 
-<h2>Новое бронирование</h2>
+    <c:if test="${not empty error}">
+        <div class="alert alert-error">
+            <c:out value="${error}"/>
+        </div>
+    </c:if>
 
-<c:choose>
-    <c:when test="${empty guests}">
-        <p>
-            Для бронирования необходимо
-            <a href="${pageContext.request.contextPath}/guests">
-                добавить гостя
-            </a>.
-        </p>
-    </c:when>
+    <section class="card">
 
-    <c:when test="${empty rooms}">
-        <p>
-            Для бронирования необходимо
-            <a href="${pageContext.request.contextPath}/rooms">
-                добавить номер
-            </a>.
-        </p>
-    </c:when>
+        <h2>Новое бронирование</h2>
 
-    <c:otherwise>
+        <c:choose>
 
-        <form method="post"
-              action="${pageContext.request.contextPath}/bookings">
+            <c:when test="${empty guests}">
 
-            <input type="hidden" name="action" value="add">
+                <p class="empty-message">
+                    Для создания бронирования необходимо
+                    зарегистрировать гостя.
+                </p>
 
-            <label>Гость:</label>
+                <a class="btn"
+                   href="${pageContext.request.contextPath}/guests">
+                    Добавить гостя
+                </a>
 
-            <select name="guestId" required>
-                <c:forEach var="guest" items="${guests}">
-                    <option value="${guest.id}"
-                        ${guest.id.toString() eq selectedGuestId ? 'selected' : ''}>
-                        <c:out value="${guest.name}"/>
-                    </option>
-                </c:forEach>
-            </select>
+            </c:when>
 
-            <label>Номер:</label>
+            <c:when test="${empty rooms}">
 
-            <select name="roomId" required>
-                <c:forEach var="room" items="${rooms}">
-                    <option value="${room.id}"
-                        ${room.id.toString() eq selectedRoomId ? 'selected' : ''}>
-                        <c:out value="${room.number}"/>
-                        -
-                        <c:out value="${room.type}"/>
-                    </option>
-                </c:forEach>
-            </select>
+                <p class="empty-message">
+                    Для создания бронирования необходимо
+                    добавить номер.
+                </p>
 
-            <label>Дата заезда:</label>
-            <input type="date"
-                   name="checkIn"
-                   min="${today}"
-                   value="<c:out value='${checkIn}'/>"
-                   required>
+                <a class="btn"
+                   href="${pageContext.request.contextPath}/rooms">
+                    Добавить номер
+                </a>
 
-            <label>Дата выезда:</label>
-            <input type="date"
-                   name="checkOut"
-                   min="${today}"
-                   value="<c:out value='${checkOut}'/>"
-                   required>
+            </c:when>
 
-            <label>Количество гостей:</label>
-            <input type="number"
-                   name="guestsCount"
-                   min="1"
-                   value="<c:out value='${guestsCount}'/>"
-                   required>
+            <c:otherwise>
 
-            <button type="submit">
-                Забронировать
-            </button>
+                <form method="post"
+                      action="${pageContext.request.contextPath}/bookings"
+                      class="form-grid">
 
-        </form>
+                    <input type="hidden"
+                           name="action"
+                           value="add">
 
-    </c:otherwise>
-</c:choose>
+                    <div class="form-group">
 
-<h2>Список бронирований</h2>
+                        <label for="guestId">Гость</label>
 
-<c:choose>
-    <c:when test="${empty bookings}">
-        <p>Бронирований пока нет.</p>
-    </c:when>
+                        <select id="guestId"
+                                name="guestId"
+                                required>
 
-    <c:otherwise>
+                            <c:forEach var="guest" items="${guests}">
 
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>Гость</th>
-                    <th>Номер</th>
-                    <th>Дата заезда</th>
-                    <th>Дата выезда</th>
-                    <th>Количество гостей</th>
-                    <th>Стоимость</th>
-                    <th>Статус</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
+                                <option value="${guest.id}"
+                                    ${guest.id.toString() eq selectedGuestId ? 'selected' : ''}>
 
-            <tbody>
-                <c:forEach var="booking" items="${bookings}">
-                    <tr>
-                        <td>
-                            <c:out value="${booking.guest.name}"/>
-                        </td>
+                                    <c:out value="${guest.name}"/>
 
-                        <td>
-                            <c:out value="${booking.room.number}"/>
-                        </td>
+                                </option>
 
-                        <td>
-                            <c:out value="${booking.checkIn}"/>
-                        </td>
+                            </c:forEach>
 
-                        <td>
-                            <c:out value="${booking.checkOut}"/>
-                        </td>
+                        </select>
 
-                        <td>
-                            <c:out value="${booking.guestsCount}"/>
-                        </td>
+                    </div>
 
-                        <td>
-                            <c:out value="${booking.totalPrice}"/>
-                        </td>
+                    <div class="form-group">
 
-                        <td>
-                            <c:choose>
-                                <c:when test="${booking.status == 'ACTIVE'}">
-                                    Активно
-                                </c:when>
+                        <label for="roomId">Номер</label>
 
-                                <c:when test="${booking.status == 'CANCELLED'}">
-                                    Отменено
-                                </c:when>
+                        <select id="roomId"
+                                name="roomId"
+                                required>
 
-                                <c:when test="${booking.status == 'COMPLETED'}">
-                                    Завершено
-                                </c:when>
+                            <c:forEach var="room" items="${rooms}">
 
-                                <c:otherwise>
-                                    <c:out value="${booking.status}"/>
-                                </c:otherwise>
-                            </c:choose>
-                        </td>
+                                <option value="${room.id}"
+                                    ${room.id.toString() eq selectedRoomId ? 'selected' : ''}>
 
-                        <td>
-                            <c:if test="${booking.status == 'ACTIVE'}">
+                                    <c:out value="${room.number}"/>
+                                    -
+                                    <c:out value="${room.type}"/>
 
-                                <form method="post"
-                                      action="${pageContext.request.contextPath}/bookings">
+                                </option>
 
-                                    <input type="hidden"
-                                           name="id"
-                                           value="${booking.id}">
+                            </c:forEach>
 
-                                    <button type="submit"
-                                            name="action"
-                                            value="cancel"
-                                            onclick="return confirm('Отменить бронирование?')">
-                                        Отменить
-                                    </button>
+                        </select>
 
-                                    <button type="submit"
-                                            name="action"
-                                            value="complete">
-                                        Завершить
-                                    </button>
+                    </div>
 
-                                </form>
+                    <div class="form-group">
 
-                            </c:if>
-                        </td>
-                    </tr>
-                </c:forEach>
-            </tbody>
-        </table>
+                        <label for="checkIn">Дата заезда</label>
 
-    </c:otherwise>
-</c:choose>
+                        <input type="date"
+                               id="checkIn"
+                               name="checkIn"
+                               min="${today}"
+                               value="<c:out value='${checkIn}'/>"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="checkOut">Дата выезда</label>
+
+                        <input type="date"
+                               id="checkOut"
+                               name="checkOut"
+                               min="${today}"
+                               value="<c:out value='${checkOut}'/>"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="guestsCount">
+                            Количество гостей
+                        </label>
+
+                        <input type="number"
+                               id="guestsCount"
+                               name="guestsCount"
+                               min="1"
+                               value="<c:out value='${guestsCount}'/>"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <button type="submit"
+                                class="btn-success">
+                            Забронировать
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Список бронирований</h2>
+
+        <c:choose>
+
+            <c:when test="${empty bookings}">
+
+                <p class="empty-message">
+                    Бронирований пока нет.
+                </p>
+
+            </c:when>
+
+            <c:otherwise>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Гость</th>
+                                <th>Номер</th>
+                                <th>Дата заезда</th>
+                                <th>Дата выезда</th>
+                                <th>Гостей</th>
+                                <th>Стоимость</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <c:forEach var="booking"
+                                       items="${bookings}">
+
+                                <tr>
+
+                                    <td>
+                                        <c:out value="${booking.guest.name}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${booking.room.number}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${booking.checkIn}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${booking.checkOut}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${booking.guestsCount}"/>
+                                    </td>
+
+                                    <td>
+                                        <c:out value="${booking.totalPrice}"/>
+                                    </td>
+
+                                    <td>
+
+                                        <c:choose>
+
+                                            <c:when test="${booking.status == 'ACTIVE'}">
+
+                                                <span class="status status-active">
+                                                    Активно
+                                                </span>
+
+                                            </c:when>
+
+                                            <c:when test="${booking.status == 'CANCELLED'}">
+
+                                                <span class="status status-cancelled">
+                                                    Отменено
+                                                </span>
+
+                                            </c:when>
+
+                                            <c:when test="${booking.status == 'COMPLETED'}">
+
+                                                <span class="status status-completed">
+                                                    Завершено
+                                                </span>
+
+                                            </c:when>
+
+                                            <c:otherwise>
+
+                                                <span class="status">
+                                                    <c:out value="${booking.status}"/>
+                                                </span>
+
+                                            </c:otherwise>
+
+                                        </c:choose>
+
+                                    </td>
+
+                                    <td>
+
+                                        <c:choose>
+
+                                            <c:when test="${booking.status == 'ACTIVE'}">
+
+                                                <form method="post"
+                                                      action="${pageContext.request.contextPath}/bookings"
+                                                      class="actions">
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="${booking.id}">
+
+                                                    <button type="submit"
+                                                            name="action"
+                                                            value="cancel"
+                                                            class="btn-danger"
+                                                            onclick="return confirm('Отменить бронирование?')">
+
+                                                        Отменить
+
+                                                    </button>
+
+                                                    <button type="submit"
+                                                            name="action"
+                                                            value="complete"
+                                                            class="btn-success"
+                                                            onclick="return confirm('Завершить бронирование?')">
+
+                                                        Завершить
+
+                                                    </button>
+
+                                                </form>
+
+                                            </c:when>
+
+                                            <c:otherwise>
+                                                Нет действий
+                                            </c:otherwise>
+
+                                        </c:choose>
+
+                                    </td>
+
+                                </tr>
+
+                            </c:forEach>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </section>
+
+</main>
+
+<%@ include file="../fragments/footer.jspf" %>
 
 </body>
 </html>

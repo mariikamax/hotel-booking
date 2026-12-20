@@ -1,0 +1,39 @@
+
+<header class="header">
+
+    <div class="header-container">
+
+        <a class="logo"
+           href="${pageContext.request.contextPath}/">
+
+            Hotel Booking
+
+        </a>
+
+        <nav class="navigation">
+
+            <a href="${pageContext.request.contextPath}/">
+                Главная
+            </a>
+
+            <a href="${pageContext.request.contextPath}/rooms">
+                Номера
+            </a>
+
+            <a href="${pageContext.request.contextPath}/search">
+                Поиск номеров
+            </a>
+
+            <a href="${pageContext.request.contextPath}/guests">
+                Гости
+            </a>
+
+            <a href="${pageContext.request.contextPath}/bookings">
+                Бронирования
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>

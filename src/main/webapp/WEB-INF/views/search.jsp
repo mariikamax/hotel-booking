@@ -6,120 +6,199 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Поиск свободных номеров</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Поиск свободных номеров | Hotel Booking</title>
+
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/css/style.css">
 </head>
+
 <body>
 
-<h1>Поиск свободных номеров</h1>
+<%@ include file="../fragments/header.jspf" %>
 
-<nav>
-    <a href="${pageContext.request.contextPath}/rooms">
-        Все номера
-    </a>
-    |
-    <a href="${pageContext.request.contextPath}/bookings">
-        Бронирования
-    </a>
-    |
-    <a href="${pageContext.request.contextPath}/guests">
-        Гости
-    </a>
-</nav>
+<main class="container">
 
-<c:if test="${not empty error}">
-    <p style="color: red;">
-        <c:out value="${error}"/>
-    </p>
-</c:if>
+    <h1>Поиск свободных номеров</h1>
 
-<form method="get"
-      action="${pageContext.request.contextPath}/search">
+    <c:if test="${not empty error}">
+        <div class="alert alert-error">
+            <c:out value="${error}"/>
+        </div>
+    </c:if>
 
-    <label>Дата заезда:</label>
-    <input type="date"
-           name="checkIn"
-           min="${today}"
-           value="<c:out value='${checkIn}'/>"
-           required>
+    <section class="card">
 
-    <label>Дата выезда:</label>
-    <input type="date"
-           name="checkOut"
-           min="${today}"
-           value="<c:out value='${checkOut}'/>"
-           required>
+        <h2>Параметры поиска</h2>
 
-    <label>Количество гостей:</label>
-    <input type="number"
-           name="guestsCount"
-           min="1"
-           value="<c:out value='${guestsCount}'/>"
-           required>
+        <form method="get"
+              action="${pageContext.request.contextPath}/search"
+              class="form-grid">
 
-    <button type="submit">Найти номера</button>
+            <div class="form-group">
 
-</form>
+                <label for="checkIn">Дата заезда</label>
 
-<c:if test="${searched}">
+                <input type="date"
+                       id="checkIn"
+                       name="checkIn"
+                       min="${today}"
+                       value="<c:out value='${checkIn}'/>"
+                       required>
 
-    <h2>Результаты поиска</h2>
+            </div>
 
-    <c:choose>
-        <c:when test="${empty rooms}">
-            <p>Свободных номеров на выбранные даты нет.</p>
-        </c:when>
+            <div class="form-group">
 
-        <c:otherwise>
-            <table border="1" cellpadding="8">
-                <thead>
-                    <tr>
-                        <th>Номер</th>
-                        <th>Тип</th>
-                        <th>Цена за ночь</th>
-                        <th>Вместимость</th>
-                        <th>Действия</th>
-                    </tr>
-                </thead>
+                <label for="checkOut">Дата выезда</label>
 
-                <tbody>
-                    <c:forEach var="room" items="${rooms}">
-                        <tr>
-                            <td>
-                                <c:out value="${room.number}"/>
-                            </td>
+                <input type="date"
+                       id="checkOut"
+                       name="checkOut"
+                       min="${today}"
+                       value="<c:out value='${checkOut}'/>"
+                       required>
 
-                            <td>
-                                <c:out value="${room.type}"/>
-                            </td>
+            </div>
 
-                            <td>
-                                <c:out value="${room.pricePerNight}"/>
-                            </td>
+            <div class="form-group">
 
-                            <td>
-                                <c:out value="${room.capacity}"/>
-                            </td>
+                <label for="guestsCount">
+                    Количество гостей
+                </label>
 
-                            <td>
-                                <c:url var="bookingUrl" value="/bookings">
-                                    <c:param name="roomId" value="${room.id}"/>
-                                    <c:param name="checkIn" value="${checkIn}"/>
-                                    <c:param name="checkOut" value="${checkOut}"/>
-                                    <c:param name="guestsCount" value="${guestsCount}"/>
-                                </c:url>
+                <input type="number"
+                       id="guestsCount"
+                       name="guestsCount"
+                       min="1"
+                       value="<c:out value='${guestsCount}'/>"
+                       required>
 
-                                <a href="${bookingUrl}">
-                                    Забронировать
-                                </a>
-                            </td>
-                        </tr>
-                    </c:forEach>
-                </tbody>
-            </table>
-        </c:otherwise>
-    </c:choose>
+            </div>
 
-</c:if>
+            <div class="form-group">
+
+                <button type="submit">
+                    Найти номера
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <c:if test="${searched and empty error}">
+
+        <section class="card">
+
+            <h2>Результаты поиска</h2>
+
+            <c:choose>
+
+                <c:when test="${empty rooms}">
+
+                    <p class="empty-message">
+                        Свободных номеров на выбранные даты нет.
+                        Попробуйте изменить параметры поиска.
+                    </p>
+
+                </c:when>
+
+                <c:otherwise>
+
+                    <div class="alert alert-success">
+                        Найдены свободные номера.
+                        Выберите подходящий номер для бронирования.
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Номер</th>
+                                    <th>Тип</th>
+                                    <th>Цена за ночь</th>
+                                    <th>Вместимость</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <c:forEach var="room" items="${rooms}">
+
+                                    <tr>
+
+                                        <td>
+                                            <c:out value="${room.number}"/>
+                                        </td>
+
+                                        <td>
+                                            <c:out value="${room.type}"/>
+                                        </td>
+
+                                        <td>
+                                            <c:out value="${room.pricePerNight}"/>
+                                        </td>
+
+                                        <td>
+                                            <c:out value="${room.capacity}"/>
+                                        </td>
+
+                                        <td>
+
+                                            <c:url var="bookingUrl"
+                                                   value="/bookings">
+
+                                                <c:param name="roomId"
+                                                         value="${room.id}"/>
+
+                                                <c:param name="checkIn"
+                                                         value="${checkIn}"/>
+
+                                                <c:param name="checkOut"
+                                                         value="${checkOut}"/>
+
+                                                <c:param name="guestsCount"
+                                                         value="${guestsCount}"/>
+
+                                            </c:url>
+
+                                            <a class="btn btn-success"
+                                               href="${bookingUrl}">
+
+                                                Забронировать
+
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                </c:forEach>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </c:otherwise>
+
+            </c:choose>
+
+        </section>
+
+    </c:if>
+
+</main>
+
+<%@ include file="../fragments/footer.jspf" %>
 
 </body>
 </html>
